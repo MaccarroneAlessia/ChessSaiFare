@@ -2,11 +2,17 @@
 
 import { useState } from 'react';
 import { START_FEN } from '@/domain/chess/rules';
-import { type Piece, type SquareCell, cellsFromPlacement } from '@/domain/board/placement';
-import { checkPosition } from '@/domain/board/position';
+import {
+  type Piece,
+  type SquareCell,
+  cellsFromPlacement,
+  placementOf,
+} from '@/domain/board/placement';
+import { isDarkSquare } from '@/domain/board/square';
+import { parsePosition } from '@/domain/schemas/position';
 import type { SiteContent } from '@/shared/content';
 
-export type BoardViewProps = Readonly<{ text: SiteContent['board'] }>;
+type BoardViewProps = Readonly<{ text: SiteContent['board'] }>;
 
 const SYMBOLS: Record<Piece['color'], Record<Piece['type'], string>> = {
   w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
@@ -21,11 +27,11 @@ export function BoardView({ text }: BoardViewProps) {
   const [draft, setDraft] = useState(START_FEN);
   const [shown, setShown] = useState(START_FEN);
 
-  const check = checkPosition(draft);
-  const message = check.ok
+  const parsed = parsePosition(draft);
+  const message = parsed.ok
     ? text.valid
-    : check.reasons.map((reason) => text.reasons[reason]).join(' ');
-  const cells = cellsFromPlacement(shown.split(' ')[0] ?? '');
+    : parsed.reasons.map((reason) => text.reasons[reason]).join(' ');
+  const cells = cellsFromPlacement(placementOf(shown));
 
   return (
     <section aria-labelledby="board-heading" className="board-section">
@@ -38,7 +44,8 @@ export function BoardView({ text }: BoardViewProps) {
           onChange={(event) => {
             const next = event.target.value;
             setDraft(next);
-            if (checkPosition(next).ok) setShown(next);
+            const result = parsePosition(next);
+            if (result.ok) setShown(result.fen);
           }}
           aria-describedby="board-message"
           spellCheck={false}
@@ -58,11 +65,8 @@ export function BoardView({ text }: BoardViewProps) {
 }
 
 function Square({ cell }: Readonly<{ cell: SquareCell }>) {
-  const file = cell.square.charCodeAt(0) - 97;
-  const rank = Number(cell.square[1]);
-  const dark = (file + rank) % 2 === 1;
   return (
-    <div className={dark ? 'board-square dark' : 'board-square light'}>
+    <div className={isDarkSquare(cell.square) ? 'board-square dark' : 'board-square light'}>
       {cell.piece === null ? '' : SYMBOLS[cell.piece.color][cell.piece.type]}
     </div>
   );

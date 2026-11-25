@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { START_FEN } from '../chess/rules';
-import { checkPosition } from './position';
+import { checkPosition, normalizeFen } from './position';
 
 describe('checkPosition', () => {
   it('accepts the standard starting position', () => {
@@ -40,5 +40,27 @@ describe('checkPosition', () => {
   it('accepts a position where the side to move is in check', () => {
     // Black to move and the black king is in check: that is legal.
     expect(checkPosition('4k2R/8/8/8/8/8/8/4K3 b - - 0 1')).toEqual({ ok: true });
+  });
+
+  it.each([
+    ' 4k3/8/8/8/8/8/8/4K3 w - - 0 1',
+    '4k3/8/8/8/8/8/8/4K3 w - - 0 1 ',
+    '4k3/8/8/8/8/8/8/4K3  w -\t- 0 1',
+  ])('accepts a valid FEN with extra whitespace: %j', (fen) => {
+    expect(checkPosition(fen)).toEqual({ ok: true });
+  });
+
+  it('reports every placement reason at once', () => {
+    // No kings and a white pawn on the first rank.
+    const result = checkPosition('8/8/8/8/8/8/8/P7 w - - 0 1');
+    expect(result).toEqual({ ok: false, reasons: ['kings', 'pawn-back-rank'] });
+  });
+});
+
+describe('normalizeFen', () => {
+  it('trims the text and leaves single spaces between fields', () => {
+    expect(normalizeFen('  4k3/8/8/8/8/8/8/4K3 \t w  - - 0 1\n')).toBe(
+      '4k3/8/8/8/8/8/8/4K3 w - - 0 1',
+    );
   });
 });

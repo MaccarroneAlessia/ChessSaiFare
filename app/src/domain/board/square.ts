@@ -11,3 +11,10 @@ const SQUARE_PATTERN = /^[a-h][1-8]$/;
 export function isSquare(value: string): value is Square {
   return SQUARE_PATTERN.test(value);
 }
+
+/** True for the dark squares of the board (a1 is dark, h1 is light). */
+export function isDarkSquare(square: Square): boolean {
+  const file = FILES.findIndex((name) => square.startsWith(name));
+  const rank = RANKS.findIndex((name) => square.endsWith(name));
+  return (file + rank) % 2 === 0;
+}

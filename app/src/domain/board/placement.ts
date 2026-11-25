@@ -4,6 +4,11 @@ export type Piece = { color: 'w' | 'b'; type: 'p' | 'n' | 'b' | 'r' | 'q' | 'k' 
 
 export type SquareCell = { square: Square; piece: Piece | null };
 
+/** The placement part of a FEN (its first field), whatever whitespace separates the fields. */
+export function placementOf(fen: string): string {
+  return fen.trim().split(/\s+/)[0] ?? '';
+}
+
 /**
  * Turns the placement part of a FEN (the first field) into 64 cells, from a8 to h1.
  * Assumes the input was already validated (see checkPosition).

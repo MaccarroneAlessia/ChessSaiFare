@@ -1,9 +1,16 @@
-import { Chess, validateFen } from 'chess.js';
+import { Chess } from 'chess.js';
+import { checkFen } from '../chess/rules';
+import { placementOf } from './placement';
 
 export type PositionReason =
   'invalid-fen' | 'kings' | 'pawn-back-rank' | 'too-many-pawns' | 'opponent-in-check';
 
-export type PositionCheck = { ok: true } | { ok: false; reasons: readonly PositionReason[] };
+type PositionCheck = { ok: true } | { ok: false; reasons: readonly PositionReason[] };
+
+/** Writes a FEN with single spaces between fields and no whitespace around it. */
+export function normalizeFen(text: string): string {
+  return text.trim().split(/\s+/).join(' ');
+}
 
 /**
  * Checks a position built by hand (the position editor) before it is used for play or analysis.
@@ -11,8 +18,9 @@ export type PositionCheck = { ok: true } | { ok: false; reasons: readonly Positi
  * and the side that is not to move is not in check.
  * The placement rules run first, so the user gets a specific reason instead of a generic FEN error.
  */
-export function checkPosition(fen: string): PositionCheck {
-  const placement = fen.split(' ')[0] ?? '';
+export function checkPosition(text: string): PositionCheck {
+  const fen = normalizeFen(text);
+  const placement = placementOf(fen);
   const ranks = placement.split('/');
   if (ranks.length !== 8) return { ok: false, reasons: ['invalid-fen'] };
 
@@ -24,12 +32,15 @@ export function checkPosition(fen: string): PositionCheck {
   if (count('P') > 8 || count('p') > 8) reasons.push('too-many-pawns');
   if (reasons.length > 0) return { ok: false, reasons };
 
-  if (!validateFen(fen).ok) return { ok: false, reasons: ['invalid-fen'] };
+  if (!checkFen(fen).ok) return { ok: false, reasons: ['invalid-fen'] };
   if (opponentInCheck(fen)) return { ok: false, reasons: ['opponent-in-check'] };
   return { ok: true };
 }
 
-/** Checks whether the side that is NOT to move is attacked, by asking chess.js with the turn flipped. */
+/**
+ * Checks whether the side that is NOT to move is attacked, by asking chess.js with the turn flipped.
+ * Expects a normalized FEN (single spaces).
+ */
 function opponentInCheck(fen: string): boolean {
   const fields = fen.split(' ');
   fields[1] = fields[1] === 'w' ? 'b' : 'w';
@@ -37,6 +48,7 @@ function opponentInCheck(fen: string): boolean {
   try {
     return new Chess(fields.join(' ')).isCheck();
   } catch {
+    // chess.js refused the flipped position: treat it as not playable rather than accept it.
     return true;
   }
 }
