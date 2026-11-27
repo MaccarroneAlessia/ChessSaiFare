@@ -70,8 +70,12 @@ h1 {
 }
 
 .board {
+  /* Fixed in every theme: a white piece must stay white, also where the theme inverts ink. */
+  --piece-white: #ffffff;
+  --piece-black: #0d1b2a;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   width: min(28rem, 90vw);
   aspect-ratio: 1;
   margin-top: 1rem;
@@ -89,12 +93,24 @@ h1 {
 
 .board-square.light {
   background: var(--color-soft);
-  color: var(--color-ink);
 }
 
 .board-square.dark {
-  background: var(--color-primary);
-  color: var(--color-ground);
+  background: color-mix(in srgb, var(--color-primary) 60%, var(--color-soft));
+}
+
+.piece.white {
+  color: var(--piece-white);
+  text-shadow:
+    -1px -1px 0 var(--piece-black),
+    1px -1px 0 var(--piece-black),
+    -1px 1px 0 var(--piece-black),
+    1px 1px 0 var(--piece-black);
+}
+
+.piece.black {
+  color: var(--piece-black);
+  text-shadow: 0 0 2px var(--piece-white);
 }
 
 .filters fieldset {

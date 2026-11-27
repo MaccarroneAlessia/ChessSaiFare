@@ -14,9 +14,15 @@ import type { SiteContent } from '@/shared/content';
 
 type BoardViewProps = Readonly<{ text: SiteContent['board'] }>;
 
-const SYMBOLS: Record<Piece['color'], Record<Piece['type'], string>> = {
-  w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
-  b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
+// Both colours use the filled symbols: the CSS colours them by piece, so a piece looks the same on
+// every square. U+FE0E asks for the text glyph, because some phones draw the pawn as an emoji.
+const SYMBOLS: Record<Piece['type'], string> = {
+  k: '♚︎',
+  q: '♛︎',
+  r: '♜︎',
+  b: '♝︎',
+  n: '♞︎',
+  p: '♟︎',
 };
 
 /**
@@ -67,7 +73,14 @@ export function BoardView({ text }: BoardViewProps) {
 function Square({ cell }: Readonly<{ cell: SquareCell }>) {
   return (
     <div className={isDarkSquare(cell.square) ? 'board-square dark' : 'board-square light'}>
-      {cell.piece === null ? '' : SYMBOLS[cell.piece.color][cell.piece.type]}
+      {cell.piece !== null && (
+        <span
+          className={cell.piece.color === 'w' ? 'piece white' : 'piece black'}
+          data-piece={`${cell.piece.color}${cell.piece.type}`}
+        >
+          {SYMBOLS[cell.piece.type]}
+        </span>
+      )}
     </div>
   );
 }
