@@ -23,4 +23,4 @@ AGPL-3.0, see [LICENSE](LICENSE). Third-party: chess.js (BSD-2-Clause).
 
 ## Development
 
-Security reports: see [SECURITY.md](SECURITY.md).
+Developed with AI assistance. Security reports: see [SECURITY.md](SECURITY.md).

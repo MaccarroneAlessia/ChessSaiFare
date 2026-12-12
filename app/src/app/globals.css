@@ -26,6 +26,7 @@ h1 {
 
 .site-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   max-width: 40rem;
@@ -38,4 +39,126 @@ h1 {
   display: block;
   height: auto;
   width: min(20rem, 80vw);
+}
+
+.site-nav {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.site-nav a {
+  color: var(--color-primary);
+}
+
+.board-section,
+.lessons {
+  margin-top: 2.5rem;
+}
+
+.board-section input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-ground);
+  border: 1px solid var(--color-primary);
+  border-radius: 0.375rem;
+}
+
+.board {
+  /* Fixed in every theme: a white piece must stay white, also where the theme inverts ink. */
+  --piece-white: #ffffff;
+  --piece-black: #0d1b2a;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: min(28rem, 90vw);
+  aspect-ratio: 1;
+  margin-top: 1rem;
+  border: 2px solid var(--color-ink);
+  font-size: min(3rem, 9vw);
+  line-height: 1;
+  text-align: center;
+}
+
+.board-square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-square.light {
+  background: var(--color-soft);
+}
+
+.board-square.dark {
+  background: color-mix(in srgb, var(--color-primary) 60%, var(--color-soft));
+}
+
+.piece.white {
+  color: var(--piece-white);
+  text-shadow:
+    -1px -1px 0 var(--piece-black),
+    1px -1px 0 var(--piece-black),
+    -1px 1px 0 var(--piece-black),
+    1px 1px 0 var(--piece-black);
+}
+
+.piece.black {
+  color: var(--piece-black);
+  text-shadow: 0 0 2px var(--piece-white);
+}
+
+.filters fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.75rem;
+}
+
+.filters legend {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.filter-button {
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-ground);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.filter-button[aria-pressed='true'] {
+  color: var(--color-ground);
+  background: var(--color-primary);
+}
+
+.lesson-cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lesson-card {
+  padding: 0.75rem 1rem;
+  background: var(--color-soft);
+  border-radius: 0.5rem;
+}
+
+.lesson-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.lesson-card p {
+  margin: 0.25rem 0 0;
+  color: color-mix(in srgb, var(--color-ink) 70%, transparent);
 }
