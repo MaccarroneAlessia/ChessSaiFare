@@ -50,6 +50,23 @@ describe('checkPosition', () => {
     expect(checkPosition(fen)).toEqual({ ok: true });
   });
 
+  it('rejects more promoted pieces than missing pawns', () => {
+    // Two white queens and still eight white pawns.
+    const result = checkPosition('4k3/8/8/8/8/8/PPPPPPPP/QQ2K3 w - - 0 1');
+    expect(result).toEqual({ ok: false, reasons: ['too-many-pieces'] });
+  });
+
+  it('accepts a promoted piece that replaces a pawn', () => {
+    expect(checkPosition('4k3/8/8/8/8/8/PPPPPPP1/QQ2K3 w - - 0 1')).toEqual({ ok: true });
+  });
+
+  it.each(['8/8/8/4k3/4K3/8/8/8 w - - 0 1', '8/8/8/3k4/4K3/8/8/8 b - - 0 1'])(
+    'rejects kings next to each other: %j',
+    (fen) => {
+      expect(checkPosition(fen)).toEqual({ ok: false, reasons: ['kings-adjacent'] });
+    },
+  );
+
   it('reports every placement reason at once', () => {
     // No kings and a white pawn on the first rank.
     const result = checkPosition('8/8/8/8/8/8/8/P7 w - - 0 1');

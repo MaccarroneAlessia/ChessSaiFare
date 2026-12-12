@@ -1,43 +1,112 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { EMPTY_FEN, pieceAt, setPiece, setTurn, turnOf } from '@/domain/board/editor';
+import { type History, createHistory, record, redo, undo } from '@/domain/board/history';
+import { type Piece, placementOf } from '@/domain/board/placement';
+import type { Square } from '@/domain/board/square';
 import { START_FEN } from '@/domain/chess/rules';
-import {
-  type Piece,
-  type SquareCell,
-  cellsFromPlacement,
-  placementOf,
-} from '@/domain/board/placement';
-import { isDarkSquare } from '@/domain/board/square';
 import { parsePosition } from '@/domain/schemas/position';
 import type { SiteContent } from '@/shared/content';
+import { BoardGrid } from './BoardGrid';
+import { PiecePalette } from './PiecePalette';
 
 type BoardViewProps = Readonly<{ text: SiteContent['board'] }>;
 
-// Both colours use the filled symbols: the CSS colours them by piece, so a piece looks the same on
-// every square. U+FE0E asks for the text glyph, because some phones draw the pawn as an emoji.
-const SYMBOLS: Record<Piece['type'], string> = {
-  k: '♚︎',
-  q: '♛︎',
-  r: '♜︎',
-  b: '♝︎',
-  n: '♞︎',
-  p: '♟︎',
-};
+const subscribeNever = () => () => undefined;
+
+/** False in the static HTML, true once the buttons can answer. */
+function useHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
 
 /**
- * Board with a FEN field. The board always shows the last valid position: an invalid text
- * shows its reason, but never blocks the board.
+ * Board with a FEN field and a position editor. The board never blocks: a position that breaks the
+ * rules shows its reasons, and a text that is not a position leaves the board as it was.
  */
 export function BoardView({ text }: BoardViewProps) {
+  const [history, setHistory] = useState(() => createHistory(START_FEN));
   const [draft, setDraft] = useState(START_FEN);
-  const [shown, setShown] = useState(START_FEN);
+  const [selected, setSelected] = useState<Piece | null>(null);
+  const [copyResult, setCopyResult] = useState('');
+  const ready = useHydrated();
 
+  const fen = history.present;
   const parsed = parsePosition(draft);
   const message = parsed.ok
     ? text.valid
     : parsed.reasons.map((reason) => text.reasons[reason]).join(' ');
-  const cells = cellsFromPlacement(placementOf(shown));
+
+  const show = (next: History) => {
+    setHistory(next);
+    setDraft(next.present);
+    setCopyResult('');
+  };
+  const edit = (next: string) => {
+    show(record(history, next));
+  };
+
+  const type = (value: string) => {
+    setDraft(value);
+    setCopyResult('');
+    const result = parsePosition(value);
+    if (result.ok) setHistory(record(history, result.fen, { typed: true }));
+  };
+
+  const touch = (square: Square) => {
+    const current = pieceAt(fen, square);
+    const same =
+      current !== null && current.color === selected?.color && current.type === selected.type;
+    if (current !== null && (selected === null || same)) edit(setPiece(fen, square, null));
+    else if (selected !== null) edit(setPiece(fen, square, selected));
+  };
+
+  const copy = () => {
+    navigator.clipboard.writeText(draft).then(
+      () => {
+        setCopyResult(text.copied);
+      },
+      () => {
+        setCopyResult(text.copyFailed);
+      },
+    );
+  };
+
+  const actions = [
+    {
+      label: text.start,
+      run: () => {
+        edit(START_FEN);
+      },
+      off: false,
+    },
+    {
+      label: text.clear,
+      run: () => {
+        edit(EMPTY_FEN);
+      },
+      off: false,
+    },
+    {
+      label: text.undo,
+      run: () => {
+        show(undo(history));
+      },
+      off: history.past.length === 0,
+    },
+    {
+      label: text.redo,
+      run: () => {
+        show(redo(history));
+      },
+      off: history.future.length === 0,
+    },
+    { label: text.copy, run: copy, off: false },
+  ];
 
   return (
     <section aria-labelledby="board-heading" className="board-section">
@@ -48,10 +117,7 @@ export function BoardView({ text }: BoardViewProps) {
           type="text"
           value={draft}
           onChange={(event) => {
-            const next = event.target.value;
-            setDraft(next);
-            const result = parsePosition(next);
-            if (result.ok) setShown(result.fen);
+            type(event.target.value);
           }}
           aria-describedby="board-message"
           spellCheck={false}
@@ -61,26 +127,39 @@ export function BoardView({ text }: BoardViewProps) {
       <p id="board-message" role="status">
         {message}
       </p>
-      <div className="board" role="img" aria-label={text.heading}>
-        {cells.map((cell) => (
-          <Square key={cell.square} cell={cell} />
+      <BoardGrid placement={placementOf(fen)} text={text} disabled={!ready} onSquare={touch} />
+      <p>{text.help}</p>
+      <PiecePalette text={text} selected={selected} disabled={!ready} onSelect={setSelected} />
+      <div className="board-toolbar" role="group" aria-label={text.turnLabel}>
+        {(['w', 'b'] as const).map((turn) => (
+          <button
+            key={turn}
+            type="button"
+            className="filter-button"
+            aria-pressed={turnOf(fen) === turn}
+            disabled={!ready}
+            onClick={() => {
+              if (turnOf(fen) !== turn) edit(setTurn(fen, turn));
+            }}
+          >
+            {text.turns[turn]}
+          </button>
         ))}
       </div>
+      <div className="board-toolbar">
+        {actions.map((action) => (
+          <button
+            key={action.label}
+            type="button"
+            className="filter-button"
+            disabled={!ready || action.off}
+            onClick={action.run}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite">{copyResult}</p>
     </section>
-  );
-}
-
-function Square({ cell }: Readonly<{ cell: SquareCell }>) {
-  return (
-    <div className={isDarkSquare(cell.square) ? 'board-square dark' : 'board-square light'}>
-      {cell.piece !== null && (
-        <span
-          className={cell.piece.color === 'w' ? 'piece white' : 'piece black'}
-          data-piece={`${cell.piece.color}${cell.piece.type}`}
-        >
-          {SYMBOLS[cell.piece.type]}
-        </span>
-      )}
-    </div>
   );
 }
