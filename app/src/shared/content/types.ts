@@ -24,10 +24,31 @@ export type SiteContent = {
     // domain; BoardView indexes this map with PositionReason, so the compiler catches any drift.
     reasons: Readonly<
       Record<
-        'invalid-fen' | 'kings' | 'pawn-back-rank' | 'too-many-pawns' | 'opponent-in-check',
+        | 'invalid-fen'
+        | 'kings'
+        | 'pawn-back-rank'
+        | 'too-many-pawns'
+        | 'too-many-pieces'
+        | 'kings-adjacent'
+        | 'opponent-in-check',
         string
       >
     >;
+    paletteLabel: string;
+    turnLabel: string;
+    turns: Readonly<Record<'w' | 'b', string>>;
+    start: string;
+    clear: string;
+    undo: string;
+    redo: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    emptySquare: string;
+    pieces: Readonly<
+      Record<'w' | 'b', Readonly<Record<'k' | 'q' | 'r' | 'b' | 'n' | 'p', string>>>
+    >;
+    help: string;
   };
   lessons: {
     heading: string;
