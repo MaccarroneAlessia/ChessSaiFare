@@ -4,9 +4,9 @@ import { checkFen } from '../chess/rules';
 const sanPattern =
   /^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|[a-h]x?[a-h][1-8](?:=[QRBN])?)[+#]?$/;
 
-export const SanSchema = z.string().regex(sanPattern, { message: 'not a SAN move' });
+export const SanSchema = z.string().regex(sanPattern, { error: 'not a SAN move' });
 
-export const FenSchema = z.string().refine((fen) => checkFen(fen).ok, { message: 'invalid FEN' });
+export const FenSchema = z.string().refine((fen) => checkFen(fen).ok, { error: 'invalid FEN' });
 
 export const LessonStepSchema = z.strictObject({
   san: SanSchema,
