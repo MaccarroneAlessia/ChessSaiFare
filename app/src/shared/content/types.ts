@@ -50,6 +50,16 @@ export type SiteContent = {
     >;
     help: string;
   };
+  player: {
+    back: string;
+    boardLabel: string;
+    start: string;
+    previous: string;
+    next: string;
+    end: string;
+    moves: string;
+    voice: string;
+  };
   lessons: {
     heading: string;
     filterLevel: string;

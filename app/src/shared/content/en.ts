@@ -59,6 +59,16 @@ export const en = {
     },
     help: 'Pick a piece and tap a square to place it. Tap a piece on the board to remove it.',
   },
+  player: {
+    back: 'All lessons',
+    boardLabel: 'Lesson position',
+    start: 'Start',
+    previous: 'Back',
+    next: 'Next',
+    end: 'End',
+    moves: 'Moves',
+    voice: 'Read aloud',
+  },
   lessons: {
     heading: 'Lessons',
     filterLevel: 'Level',

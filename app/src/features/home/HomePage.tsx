@@ -18,7 +18,12 @@ export function HomePage({
         <p>{content.subtitle}</p>
         <p className="status">{content.status}</p>
         <BoardView text={contentFor(locale).board} />
-        <LessonList lessons={lessons} text={contentFor(locale).lessons} />
+        {/* The lessons are written in Italian only, so only the Italian list opens them. */}
+        <LessonList
+          lessons={lessons}
+          text={contentFor(locale).lessons}
+          linkBase={locale === 'it' ? '/lezioni/' : undefined}
+        />
       </main>
     </>
   );

@@ -1,28 +1,18 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { EMPTY_FEN, pieceAt, setPiece, setTurn, turnOf } from '@/domain/board/editor';
 import { type History, createHistory, record, redo, undo } from '@/domain/board/history';
 import { type Piece, placementOf } from '@/domain/board/placement';
 import type { Square } from '@/domain/board/square';
 import { START_FEN } from '@/domain/chess/rules';
 import { parsePosition } from '@/domain/schemas/position';
+import { useHydrated } from '@/features/shared/useHydrated';
 import type { SiteContent } from '@/shared/content';
 import { BoardGrid } from './BoardGrid';
 import { PiecePalette } from './PiecePalette';
 
 type BoardViewProps = Readonly<{ text: SiteContent['board'] }>;
-
-const subscribeNever = () => () => undefined;
-
-/** False in the static HTML, true once the buttons can answer. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
-}
 
 /**
  * Board with a FEN field and a position editor. The board never blocks: a position that breaks the

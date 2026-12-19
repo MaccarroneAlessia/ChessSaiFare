@@ -59,6 +59,16 @@ export const it = {
     },
     help: 'Scegli un pezzo e tocca una casa per metterlo. Tocca un pezzo sulla scacchiera per toglierlo.',
   },
+  player: {
+    back: 'Tutte le lezioni',
+    boardLabel: 'Posizione della lezione',
+    start: 'Inizio',
+    previous: 'Indietro',
+    next: 'Avanti',
+    end: 'Fine',
+    moves: 'Mosse',
+    voice: 'Leggi ad alta voce',
+  },
   lessons: {
     heading: 'Lezioni',
     filterLevel: 'Livello',

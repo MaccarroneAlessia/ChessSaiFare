@@ -216,3 +216,31 @@ h1 {
   margin: 0.25rem 0 0;
   color: color-mix(in srgb, var(--color-ink) 70%, transparent);
 }
+
+.lesson-card h3 a {
+  color: var(--color-primary);
+}
+
+.board.readonly .board-square {
+  cursor: default;
+}
+
+.board.readonly .board-square.last {
+  box-shadow: inset 0 0 0 3px var(--color-ink);
+}
+
+.lesson-comment {
+  min-height: 6rem;
+}
+
+.lesson-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home p a {
+  color: var(--color-primary);
+}

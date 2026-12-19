@@ -12,13 +12,15 @@ import type { SiteContent } from '@/shared/content';
 export type LessonListProps = Readonly<{
   lessons: readonly LessonSummary[];
   text: SiteContent['lessons'];
+  /** Path of the lesson pages. Without it the cards are not links. */
+  linkBase?: string | undefined;
 }>;
 
 const LEVELS = ['Principiante', 'Intermedio', 'Avanzato'] as const;
 const SIDES = ['bianco', 'nero'] as const;
 
 /** Lesson listing with level and colour filters. Filters are local to the page, not saved. */
-export function LessonList({ lessons, text }: LessonListProps) {
+export function LessonList({ lessons, text, linkBase }: LessonListProps) {
   const [filter, setFilter] = useState<LessonFilter>(NO_FILTER);
   const visible = filterLessons(lessons, filter);
 
@@ -76,7 +78,13 @@ export function LessonList({ lessons, text }: LessonListProps) {
         <ul className="lesson-cards">
           {visible.map((lesson) => (
             <li key={lesson.id} className="lesson-card">
-              <h3>{lesson.name}</h3>
+              <h3>
+                {linkBase === undefined ? (
+                  lesson.name
+                ) : (
+                  <a href={`${linkBase}${lesson.id}`}>{lesson.name}</a>
+                )}
+              </h3>
               <p>
                 {text.levels[lesson.level]} · {text.sides[lesson.side]}
               </p>
