@@ -160,6 +160,13 @@ export function BoardView({ text }: BoardViewProps) {
         ))}
       </div>
       <p aria-live="polite">{copyResult}</p>
+      {parsePosition(fen).ok && (
+        <p>
+          <a className="board-play" href={`${text.playPath}?fen=${encodeURIComponent(fen)}`}>
+            {text.playHere}
+          </a>
+        </p>
+      )}
     </section>
   );
 }

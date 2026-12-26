@@ -27,6 +27,12 @@ class FakeWorker implements EngineWorker {
     this.listener = listener;
   }
 
+  crash: () => void = () => undefined;
+
+  setErrorListener(listener: () => void): void {
+    this.crash = listener;
+  }
+
   terminate(): void {
     FakeWorker.terminated += 1;
   }
@@ -48,6 +54,35 @@ describe('StockfishWorkerEngine', () => {
       depth: 8,
     });
     engine.dispose();
+  });
+
+  it('sets the strength before asking for a move', async () => {
+    const sent: string[] = [];
+    const engine = new StockfishWorkerEngine(() => {
+      const worker = new FakeWorker();
+      const post = worker.postMessage.bind(worker);
+      worker.postMessage = (command) => {
+        sent.push(command);
+        post(command);
+      };
+      return worker;
+    });
+    await engine.evaluate(START_FEN, 3, 5);
+    expect(sent.slice(2)).toEqual([
+      'setoption name Skill Level value 5',
+      `position fen ${START_FEN}`,
+      'go depth 3',
+    ]);
+    engine.dispose();
+  });
+
+  it('rejects at once when the worker fails', async () => {
+    const worker = new FakeWorker(true);
+    const engine = new StockfishWorkerEngine(() => worker);
+    const answer = engine.evaluate(START_FEN);
+    await Promise.resolve();
+    worker.crash();
+    await expect(answer).rejects.toBeInstanceOf(EngineUnavailableError);
   });
 
   it('starts the worker once and reuses it', async () => {

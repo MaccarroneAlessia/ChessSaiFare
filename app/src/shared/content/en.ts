@@ -17,6 +17,8 @@ export const en = {
   },
   board: {
     heading: 'Board',
+    playHere: 'Play the bot from here',
+    playPath: '/en/play',
     fenLabel: 'Position (FEN)',
     valid: 'Valid position.',
     reasons: {

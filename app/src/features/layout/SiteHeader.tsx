@@ -1,4 +1,5 @@
 import { type Locale, contentFor } from '@/shared/content';
+import { playText } from '@/shared/content/play';
 
 const HOME: Record<Locale, string> = { it: '/', en: '/en/' };
 const OTHER: Record<Locale, { href: string; locale: Locale }> = {
@@ -23,6 +24,7 @@ export function SiteHeader({ locale }: Readonly<{ locale: Locale }>) {
       </a>
       <nav className="site-nav" aria-label={content.nav.lessons}>
         <a href={`${HOME[locale]}#lezioni`}>{content.nav.lessons}</a>
+        <a href={content.board.playPath}>{playText[locale].nav}</a>
         <a
           href={other.href}
           lang={other.locale}

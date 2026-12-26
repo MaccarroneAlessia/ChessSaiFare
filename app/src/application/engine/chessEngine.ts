@@ -7,7 +7,8 @@ export type EvaluationResult = {
 
 /** Port: anything that can suggest the best move for a position. */
 export interface ChessEngine {
-  evaluate(fen: string, depth?: number): Promise<EvaluationResult>;
+  /** `skill` goes from 0 (weakest) to 20 (full strength, the default). */
+  evaluate(fen: string, depth?: number, skill?: number): Promise<EvaluationResult>;
   dispose(): void;
 }
 

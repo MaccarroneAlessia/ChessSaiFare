@@ -18,6 +18,8 @@ export type SiteContent = {
   };
   board: {
     heading: string;
+    playHere: string;
+    playPath: string;
     fenLabel: string;
     valid: string;
     // Must list the same keys as PositionReason in domain/board/position.ts. Shared cannot import

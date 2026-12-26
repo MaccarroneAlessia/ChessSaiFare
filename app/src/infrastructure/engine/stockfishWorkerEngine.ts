@@ -7,6 +7,8 @@ import { parseBestMove, parseInfo } from './uci';
 export interface EngineWorker {
   postMessage(command: string): void;
   setListener(listener: (line: string) => void): void;
+  /** Called when the worker itself fails, such as a script that does not load. */
+  setErrorListener(listener: () => void): void;
   terminate(): void;
 }
 
@@ -24,14 +26,15 @@ export class StockfishWorkerEngine implements ChessEngine {
   private ready: Promise<void> = Promise.resolve();
   private handler: ((line: string) => void) | null = null;
   private queue: Promise<unknown> = Promise.resolve();
+  private fail: ((reason: string) => void) | null = null;
 
   constructor(
     private readonly createWorker: () => EngineWorker,
     private readonly timeoutMs = 10_000,
   ) {}
 
-  evaluate(fen: string, depth = 10): Promise<EvaluationResult> {
-    const run = (): Promise<EvaluationResult> => this.runEvaluation(fen, depth);
+  evaluate(fen: string, depth = 10, skill = 20): Promise<EvaluationResult> {
+    const run = (): Promise<EvaluationResult> => this.runEvaluation(fen, depth, skill);
     const next = this.queue.then(run, run);
     this.queue = next.catch(() => undefined);
     return next;
@@ -41,10 +44,16 @@ export class StockfishWorkerEngine implements ChessEngine {
     this.stop();
   }
 
-  private async runEvaluation(fen: string, depth: number): Promise<EvaluationResult> {
+  private async runEvaluation(
+    fen: string,
+    depth: number,
+    skill: number,
+  ): Promise<EvaluationResult> {
     const check = checkFen(fen);
     if (!check.ok) throw new RangeError(`invalid FEN: ${check.reason}`);
     const worker = await this.ensureReady();
+    // Sent every time: the worker keeps the option, and each request may want another level.
+    worker.postMessage(`setoption name Skill Level value ${String(skill)}`);
     return this.collect(worker, fen, depth);
   }
 
@@ -58,6 +67,9 @@ export class StockfishWorkerEngine implements ChessEngine {
     const worker = this.createWorker();
     worker.setListener((line) => {
       this.handler?.(line);
+    });
+    worker.setErrorListener(() => {
+      this.fail?.('engine failed to load');
     });
     this.worker = worker;
     this.ready = this.handshake(worker).catch((error: unknown) => {
@@ -114,16 +126,21 @@ export class StockfishWorkerEngine implements ChessEngine {
     return this.withTimeout(answer, 'engine did not return a move');
   }
 
+  /** Rejects, and stops the worker, when it fails or does not answer in time. */
   private withTimeout<T>(promise: Promise<T>, reason: string): Promise<T> {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
+    const failure = new Promise<never>((_, reject) => {
+      this.fail = (message) => {
         this.stop();
-        reject(new EngineUnavailableError(`${reason} within ${String(this.timeoutMs)} ms`));
+        reject(new EngineUnavailableError(message));
+      };
+      timer = setTimeout(() => {
+        this.fail?.(`${reason} within ${String(this.timeoutMs)} ms`);
       }, this.timeoutMs);
     });
-    return Promise.race([promise, timeout]).finally(() => {
+    return Promise.race([promise, failure]).finally(() => {
       clearTimeout(timer);
+      this.fail = null;
     });
   }
 

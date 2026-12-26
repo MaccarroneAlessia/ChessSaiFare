@@ -1,0 +1,32 @@
+.play .board-square.last {
+  box-shadow: inset 0 0 0 3px var(--color-ink);
+}
+
+.play .board-square.selected {
+  box-shadow: inset 0 0 0 4px var(--color-primary);
+}
+
+.play .board-square.target {
+  background-image: radial-gradient(circle, var(--color-primary) 18%, transparent 20%);
+}
+
+.play-promotion {
+  --piece-white: #ffffff;
+  --piece-black: #0d1b2a;
+  width: 3rem;
+  height: 3rem;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.play-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.play a {
+  color: var(--color-primary);
+}

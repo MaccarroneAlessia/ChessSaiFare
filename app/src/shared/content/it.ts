@@ -17,6 +17,8 @@ export const it = {
   },
   board: {
     heading: 'Scacchiera',
+    playHere: 'Gioca da qui contro il bot',
+    playPath: '/gioca',
     fenLabel: 'Posizione (FEN)',
     valid: 'Posizione valida.',
     reasons: {

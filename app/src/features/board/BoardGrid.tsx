@@ -11,6 +11,10 @@ type BoardGridProps = Readonly<{
   text: SiteContent['board'];
   disabled: boolean;
   onSquare: (square: Square) => void;
+  /** Shows the board from the black side. */
+  flipped?: boolean;
+  /** Extra class of some squares, such as the selected one. */
+  marks?: Partial<Record<Square, string>>;
 }>;
 
 // Index steps on the 8x8 grid, whose cells run from a8 to h1.
@@ -24,7 +28,14 @@ const STEPS: Readonly<Record<string, { file: number; row: number }>> = {
 const clamp = (value: number): number => Math.min(7, Math.max(0, value));
 
 /** 64 buttons with a single tab stop: the arrow keys move between the squares. */
-export function BoardGrid({ placement, text, disabled, onSquare }: BoardGridProps) {
+export function BoardGrid({
+  placement,
+  text,
+  disabled,
+  onSquare,
+  flipped = false,
+  marks = {},
+}: BoardGridProps) {
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -37,16 +48,24 @@ export function BoardGrid({ placement, text, disabled, onSquare }: BoardGridProp
     buttons.current[next]?.focus();
   };
 
+  const cells = cellsFromPlacement(placement);
+  if (flipped) cells.reverse();
+
   return (
     <div className="board" role="group" aria-label={text.heading}>
-      {cellsFromPlacement(placement).map(({ square, piece }, index) => (
+      {cells.map(({ square, piece }, index) => (
         <button
           key={square}
           ref={(element) => {
             buttons.current[index] = element;
           }}
           type="button"
-          className={isDarkSquare(square) ? 'board-square dark' : 'board-square light'}
+          data-square={square}
+          className={[
+            'board-square',
+            isDarkSquare(square) ? 'dark' : 'light',
+            marks[square] ?? '',
+          ].join(' ')}
           aria-label={`${square}: ${
             piece === null ? text.emptySquare : text.pieces[piece.color][piece.type]
           }`}

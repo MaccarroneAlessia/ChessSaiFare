@@ -12,6 +12,11 @@ export function createBrowserEngineWorker(url: string): EngineWorker {
         listener(String(event.data));
       };
     },
+    setErrorListener: (listener) => {
+      worker.onerror = () => {
+        listener();
+      };
+    },
     terminate: () => {
       worker.terminate();
     },
